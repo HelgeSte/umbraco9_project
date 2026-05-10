@@ -1,0 +1,47 @@
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.People>
+@{
+    Layout = "master.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Partials/SectionHeader.cshtml")
+
+<section class="section">
+
+    <div class="container">
+        <div class="employee-grid">
+            @foreach (ContentModels.Person person in Model.Children<ContentModels.Person>())
+            {
+
+                <div class="employee-grid__item">
+                    <div class="employee-grid__item__image" style="background-image: url('@person.Photo?.Url()')"></div>
+                    <div class="employee-grid__item__details">
+                        <h3 class="employee-grid__item__name">@person.Name</h3>
+                        @if (!string.IsNullOrEmpty(person.Email))
+                        {
+                            <a href="mailto:@person.Email" class="employee-grid__item__email">@person.Email</a>
+                        }
+                        <div class="employee-grid__item__contact">
+                            @SocialLink(person.FacebookUsername, "Facebook")
+                            @SocialLink(person.TwitterUsername, "Twitter")
+                            @SocialLink(person.LinkedInUsername, "LinkedIn")
+                            @SocialLink(person.InstagramUsername, "Instagram")
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</section>
+
+@functions {
+    private IHtmlContent SocialLink(string content, string service)
+    {
+        if (!string.IsNullOrEmpty(content))
+        {
+            return new HtmlString($"<a class=\"employee-grid__item__contact-item\" href=\"http://{service}.com/{content}\">{service}</a>");
+        }
+        return HtmlString.Empty;
+    }
+}

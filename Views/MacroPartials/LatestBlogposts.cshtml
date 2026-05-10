@@ -1,0 +1,88 @@
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Macros.PartialViewMacroPage
+@{
+    var startNodeId = Model.MacroParameters["startNodeId"] != null ? Model.MacroParameters["startNodeId"] : Model.Content?.Id;
+
+    var numberOfPosts = 3;
+    if (Model.MacroParameters["numberOfPosts"] != null)
+    {
+        int.TryParse((string)Model.MacroParameters["numberOfPosts"], out numberOfPosts);
+    }
+}
+@if (startNodeId != null)
+{
+    var startNode = Umbraco.Content(startNodeId);
+
+    if (startNode == null)
+    {
+        <div class="blogposts">
+            <h1>There are no posts at this time, try again later.</h1>
+        </div>
+    }
+    else
+    {
+        var blogposts = startNode.Children.OrderBy(x => x.CreateDate).ToList();
+        var pageCount = (int)Math.Ceiling((double)blogposts.Count / (double)numberOfPosts);
+        var page = 1;
+        var pageParam = Context.Request.Query["page"].ToString();
+        if (!string.IsNullOrEmpty(pageParam))
+        {
+            int.TryParse(pageParam, out page);
+            if (page <= 0 || page > pageCount)
+            {
+                page = 1;
+            }
+        }
+        var pagedBlogposts = blogposts.Skip((page - 1) * numberOfPosts).Take(numberOfPosts).ToList();
+
+        if (pagedBlogposts.Count > 0)
+        {
+            <div class="blogposts">
+
+                @foreach (ContentModels.Blogpost post in pagedBlogposts)
+                {
+                    <a href="@post.Url()" class="blogpost">
+                        <div class="blogpost-meta">
+                            <small class="blogpost-date">@post.CreateDate.ToShortDateString()</small>
+                            <small class="blogpost-cat">
+                                @await Html.PartialAsync("~/Views/Partials/CategoryLinks.cshtml", post.Categories)
+                            </small>
+                        </div>
+                        <h3 class="blogpost-title">@post.PageTitle</h3>
+                        <div class="blogpost-excerpt">@post.Excerpt</div>
+                    </a>
+                }
+            </div>
+        }
+
+        if (blogposts.Count > numberOfPosts)
+        {
+            <div class="pagination">
+                <nav class="nav-bar nav-bar--center">
+                    @if (page <= 1)
+                    {
+                        <span class="nav-link nav-link--black nav-link--disabled">Prev</span>
+                    }
+                    else
+                    {
+                        <a class="nav-link nav-link--black" href="@(Model.Content?.Url() + "?page=" + (page - 1))">Prev</a>
+                    }
+
+                    @for (int i = 1; i <= pageCount; i++)
+                    {
+                        <a class="nav-link nav-link--black @(page == i ? "nav-link--active" : null)" href="@(Model.Content?.Url() + "?page=" + i)">@i</a>
+                    }
+                    @if (page == pageCount)
+                    {
+                        <span class="nav-link nav-link--black nav-link--disabled">Next</span>
+                    }
+                    else
+                    {
+                        <a class="nav-link nav-link--black" href="@(Model.Content?.Url() + "?page=" + (page + 1))">Next</a>
+                    }
+
+                </nav>
+            </div>
+        }
+    }
+}

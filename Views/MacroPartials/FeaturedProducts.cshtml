@@ -1,0 +1,24 @@
+@inherits Umbraco.Cms.Web.Common.Macros.PartialViewMacroPage
+
+@*
+    Lists items from a Multinode tree picker.
+    Replace "PropertyWithPicker" with the alias of your picker property.
+*@
+
+@{
+    var pickerValue = Model.Content?.Value<string>("PropertyWithPicker");
+    var selection = pickerValue != null ? pickerValue.Split(',') : Array.Empty<string>();
+}
+
+<ul>
+    @foreach (var id in selection)
+    {
+        var item = Umbraco.Content(id);
+        if (item != null)
+        {
+            <li>
+                <a href="@item.Url()">@item.Name</a>
+            </li>
+        }
+    }
+</ul>

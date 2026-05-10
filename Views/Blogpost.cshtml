@@ -1,0 +1,21 @@
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Blogpost>
+@{
+    Layout = "master.cshtml";
+}
+@await Html.PartialAsync("~/Views/Partials/SectionHeader.cshtml")
+
+<section class="section">
+    <div class="container">
+        <article>
+            <div class="blogpost-meta">
+                <small class="blogpost-date">@Model.CreateDate.ToShortDateString()</small>
+                <span class="blogpost-cat">
+                    @await Html.PartialAsync("~/Views/Partials/CategoryLinks.cshtml", Model.Categories)
+                </span>
+            </div>
+            <h3>@Model.Excerpt</h3>
+            @Html.GetGridHtml(Model, "bodyText", "bootstrap3-fluid")
+        </article>
+    </div>
+</section>
