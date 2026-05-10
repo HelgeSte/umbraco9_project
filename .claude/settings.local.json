@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout *)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet add *)",
+      "Bash(dotnet restore *)",
+      "Bash(Start-Sleep -Seconds 30)",
+      "Bash(Get-Content \"C:\\\\Users\\\\helge\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--claude-ai-UmbracoV9\\\\b550ed1b-2a18-41ab-b65f-5024754cddb4\\\\tasks\\\\b0xa409nl.output\" -Tail 5)",
+      "PowerShell(Test-Path *)"
+    ]
+  }
+}
